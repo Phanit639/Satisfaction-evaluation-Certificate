@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ลงทะเบียนสัมมนาวิชาการออนไลน์</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+        colors: {
+          brand: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 500: '#ec4899', 600: '#db2777', 700: '#be185d', 800: '#9d174d', 900: '#831843' },
+          gold:  { 100: '#fef3c7', 400: '#fbbf24', 600: '#b45309' }
+        }
+      } }
+    };
+  </script>
+  <style>
+    body { font-family: 'Sarabun', sans-serif; }
+    .tab-btn[aria-selected="true"] { background: #fff; color: #be185d; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .field-missing input { border-color: #f87171 !important; background: #fef2f2; }
+    #loading { backdrop-filter: blur(3px); }
+    .spinner { width: 56px; height: 56px; border: 5px solid #fbcfe8; border-top-color: #db2777; border-radius: 50%; animation: spin .9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .swal2-popup { font-family: 'Sarabun', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-brand-50 via-white to-amber-50 min-h-screen text-slate-800">
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-white/70">
+    <div class="bg-white rounded-2xl shadow-xl px-8 py-7 flex flex-col items-center gap-4 border border-brand-100 max-w-xs mx-4 text-center">
+      <div class="spinner"></div>
+      <div id="loadingText" class="font-semibold text-brand-800">กำลังบันทึกข้อมูล...</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 text-white shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center">
+      <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-4 py-1 text-xs sm:text-sm mb-4">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2z"/></svg>
+        ระบบลงทะเบียนเข้าร่วมโครงการ
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">ลงทะเบียนสัมมนาวิชาการออนไลน์</h1>
+      <p class="mt-3 text-base sm:text-lg text-brand-50 font-medium">เรื่อง พลิกโฉมการจัดการเรียนการสอนของผู้นำในยุคปัญญาประดิษฐ์ (AI) โดยไม่ละทิ้งคุณค่าความเป็นมนุษย์</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs sm:text-sm">
+        <span class="bg-white/15 rounded-lg px-3 py-1">วันพฤหัสบดีที่ 3 ธันวาคม 2569 เวลา 17.00 – 19.00 น.</span>
+        <span class="bg-white/15 rounded-lg px-3 py-1">ผ่านระบบ Zoom Meeting</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="max-w-4xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+    <div class="bg-brand-100/90 backdrop-blur rounded-2xl p-1.5 grid grid-cols-2 gap-1.5 shadow-md border border-brand-200" role="tablist">
+      <button class="tab-btn rounded-xl py-3 px-2 text-sm sm:text-base font-bold text-brand-900/70 transition" role="tab" aria-selected="true" data-tab="register">📝 ลงทะเบียน</button>
+      <button class="tab-btn rounded-xl py-3 px-2 text-sm sm:text-base font-bold text-brand-900/70 transition" role="tab" aria-selected="false" data-tab="list">👥 ตรวจสอบรายชื่อผู้ลงทะเบียน</button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ลงทะเบียน -->
+    <section id="pane-register" role="tabpanel">
+      <form id="regForm" novalidate class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-brand-50 border-b border-brand-100 px-5 sm:px-6 py-4">
+          <h2 class="text-lg sm:text-xl font-bold text-brand-800">แบบฟอร์มลงทะเบียน</h2>
+          <p class="text-sm text-slate-600 mt-1">กรุณากรอกข้อมูลให้ครบทุกช่อง จึงจะสามารถส่งข้อมูลได้</p>
+        </div>
+        <div class="p-5 sm:p-6 space-y-5">
+          <div data-f="fullname">
+            <label for="fullname" class="block font-semibold mb-1.5">1. ชื่อ - ฉายา/นามสกุล <span class="text-red-500">*</span></label>
+            <input id="fullname" name="fullname" maxlength="200" autocomplete="name" placeholder="เช่น นายสมชาย ใจดี หรือ พระมหาสมชาย ฉายา ..."
+                   class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+            <p class="text-xs text-slate-500 mt-1.5">กรอกคำนำหน้าด้วย ชื่อนี้จะใช้ตรวจสอบรายชื่อและเป็นชื่อเดียวกับที่ใช้ทำแบบประเมิน</p>
+          </div>
+          <div data-f="email">
+            <label for="email" class="block font-semibold mb-1.5">2. E-Mail <span class="text-red-500">*</span></label>
+            <input id="email" name="email" type="email" maxlength="150" autocomplete="email" inputmode="email" placeholder="name@example.com"
+                   class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+          </div>
+          <div data-f="phone">
+            <label for="phone" class="block font-semibold mb-1.5">3. เบอร์โทรศัพท์ <span class="text-red-500">*</span></label>
+            <input id="phone" name="phone" type="tel" maxlength="12" autocomplete="tel" inputmode="numeric" placeholder="0812345678"
+                   class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+            <p class="text-xs text-slate-500 mt-1.5">ตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0</p>
+          </div>
+
+          <p class="text-xs text-slate-500 bg-slate-50 rounded-xl px-4 py-3">
+            🔒 E-Mail และเบอร์โทรศัพท์ใช้สำหรับติดต่อประสานงานเท่านั้น หน้าตรวจสอบรายชื่อแสดงเฉพาะชื่อผู้ลงทะเบียน
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button type="submit" id="submitBtn" disabled
+                    class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-bold text-lg px-8 py-3.5 shadow-lg shadow-brand-200 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              ลงทะเบียน
+            </button>
+            <button type="reset" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-semibold px-6 py-3.5 text-slate-600 transition">ล้างข้อมูล</button>
+          </div>
+          <p id="submitHint" class="text-sm text-center text-slate-500">กรอกให้ครบทุกช่องเพื่อเปิดปุ่มลงทะเบียน</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ตรวจสอบรายชื่อ -->
+    <section id="pane-list" role="tabpanel" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-lg sm:text-xl font-bold text-brand-800 mb-1">ตรวจสอบรายชื่อผู้ลงทะเบียน</h2>
+        <p class="text-sm text-slate-500 mb-4">พิมพ์ชื่อเพื่อตรวจสอบว่าท่านมีชื่อในระบบแล้วหรือยัง (หากไม่พิมพ์แล้วกดค้นหา จะแสดงรายชื่อทั้งหมด)</p>
+        <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+          <input id="searchInput" type="search" placeholder="พิมพ์ชื่อ หรือ ฉายา/นามสกุล"
+                 class="flex-1 rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+          <div class="grid grid-cols-2 sm:flex gap-3">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+              ค้นหา
+            </button>
+            <button type="button" id="clearBtn" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-semibold px-6 py-3 text-slate-600 transition">ล้างการค้นหา</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="listInfo" class="text-sm text-slate-500 mt-6 mb-3 hidden"></div>
+      <div id="listBox"></div>
+    </section>
+  </main>
+
+  <footer class="bg-gradient-to-r from-brand-800 to-brand-700 text-white mt-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 text-center">
+      <p class="text-base sm:text-lg font-semibold leading-relaxed">
+        ขอขอบคุณที่ท่านให้ความสนใจเข้าร่วมการสัมมนา ในหัวข้อ พลิกโฉมการจัดการเรียนการสอนของผู้นำในยุคปัญญาประดิษฐ์ (AI) โดยไม่ละทิ้งคุณค่าความเป็นมนุษย์
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwT2S3BMcfpJVqcA9VKnIK3SSrpwXM5tv1vAjWFjhVEFFikUhJyKXizFqIqYA7b1Z--OQ/exec';
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const thaiDate = ymd => {
+      if (!ymd) return '–';
+      const [d, t] = ymd.split(' ');
+      const [y, m, dd] = d.split('-').map(Number);
+      const mon = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1];
+      return `${dd} ${mon} ${y + 543}${t ? ' ' + t + ' น.' : ''}`;
+    };
+
+    async function callApi(method, params) {
+      let url = API_URL;
+      const opts = { method, redirect: 'follow' };
+      if (method === 'GET') url += '?' + new URLSearchParams(params);
+      else opts.body = new URLSearchParams(params); // simple request: ไม่มี preflight
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    /* ---------------- Tabs ---------------- */
+    let listLoaded = false;
+    function showTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      document.getElementById('pane-register').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('pane-list').classList.toggle('hidden', tab !== 'list');
+      if (tab === 'list' && !listLoaded) { listLoaded = true; loadList(''); }
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+    if (location.hash === '#list') showTab('list');
+
+    /* ---------------- Validation ---------------- */
+    const form = document.getElementById('regForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitHint = document.getElementById('submitHint');
+    const RULES = {
+      fullname: v => v.trim().length >= 3 || 'กรุณากรอกชื่อ - ฉายา/นามสกุล',
+      email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'รูปแบบ E-Mail ไม่ถูกต้อง',
+      phone: v => /^0\d{8,9}$/.test(v.replace(/\D/g, '')) || 'เบอร์โทรศัพท์ต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0'
+    };
+    const errorsOf = () => Object.keys(RULES).map(k => [k, RULES[k](form[k].value)]).filter(([, r]) => r !== true);
+
+    function refreshButton() {
+      const errs = errorsOf();
+      submitBtn.disabled = errs.length > 0;
+      submitHint.textContent = errs.length ? `ยังขาดข้อมูลอีก ${errs.length} ช่อง` : 'ข้อมูลครบแล้ว กดลงทะเบียนได้';
+      submitHint.className = 'text-sm text-center ' + (errs.length ? 'text-slate-500' : 'text-emerald-700 font-semibold');
+    }
+    form.addEventListener('input', e => {
+      if (e.target.name === 'phone') e.target.value = e.target.value.replace(/[^\d]/g, '');
+      const box = e.target.closest('[data-f]');
+      if (box && RULES[box.dataset.f](e.target.value) === true) box.classList.remove('field-missing');
+      refreshButton();
+    });
+    form.addEventListener('focusout', e => {
+      const box = e.target.closest('[data-f]');
+      if (box && e.target.value && RULES[box.dataset.f](e.target.value) !== true) box.classList.add('field-missing');
+    });
+    form.addEventListener('reset', () => setTimeout(() => {
+      form.querySelectorAll('.field-missing').forEach(el => el.classList.remove('field-missing'));
+      refreshButton();
+    }));
+    refreshButton();
+
+    /* ---------------- Submit ---------------- */
+    const loading = document.getElementById('loading');
+    const setLoading = on => { loading.classList.toggle('hidden', !on); loading.classList.toggle('flex', on); };
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const errs = errorsOf();
+      if (errs.length) {
+        errs.forEach(([k]) => form.querySelector(`[data-f="${k}"]`).classList.add('field-missing'));
+        form[errs[0][0]].focus();
+        Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูลให้ครบ', text: errs.map(([, m]) => m).join(' · '), confirmButtonColor: '#db2777', confirmButtonText: 'ตกลง' });
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setLoading(true);
+      try {
+        const res = await callApi('POST', {
+          action: 'register',
+          fullname: form.fullname.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.replace(/\D/g, '')
+        });
+        setLoading(false);
+
+        if (res.ok) {
+          form.reset();
+          listLoaded = false; // ให้แท็บรายชื่อโหลดใหม่ (มีชื่อท่านแล้ว)
+          await Swal.fire({
+            icon: 'success', title: 'ลงทะเบียนสำเร็จ',
+            html: `<div class="rounded-xl bg-brand-50 border border-brand-100 p-4 text-left text-sm space-y-1">
+                     <div><span class="text-slate-500">ลำดับที่:</span> <strong>${esc(res.no)}</strong></div>
+                     <div><span class="text-slate-500">ชื่อ:</span> <strong>${esc(res.name)}</strong></div>
+                   </div>`,
+            confirmButtonText: 'ดูรายชื่อผู้ลงทะเบียน', showCancelButton: true, cancelButtonText: 'ปิด', confirmButtonColor: '#db2777'
+          }).then(r => { if (r.isConfirmed) showTab('list'); });
+        } else if (res.code === 'DUP') {
+          Swal.fire({
+            icon: 'info', title: 'ท่านลงทะเบียนไว้แล้ว',
+            html: `E-Mail หรือเบอร์โทรศัพท์นี้มีในระบบแล้ว<br><strong>ลำดับที่ ${esc(res.no)} · ${esc(res.name)}</strong>`,
+            confirmButtonColor: '#db2777', confirmButtonText: 'ตกลง'
+          });
+        } else {
+          throw new Error(res.message || 'เกิดข้อผิดพลาด');
+        }
+      } catch (err) {
+        setLoading(false);
+        Swal.fire({ icon: 'error', title: 'ลงทะเบียนไม่สำเร็จ', text: err.message, confirmButtonColor: '#db2777', confirmButtonText: 'ตกลง' });
+      } finally {
+        refreshButton();
+      }
+    });
+
+    /* ---------------- ตรวจสอบรายชื่อ ---------------- */
+    const listBox = document.getElementById('listBox');
+    const listInfo = document.getElementById('listInfo');
+
+    async function loadList(keyword) {
+      listInfo.classList.add('hidden');
+      listBox.innerHTML = `<div class="flex flex-col items-center gap-3 py-12 text-slate-500"><div class="spinner"></div>กำลังโหลดรายชื่อ...</div>`;
+      try {
+        const res = await callApi('GET', { action: 'reglist', q: keyword });
+        if (!res.ok) throw new Error(res.message || 'โหลดรายชื่อไม่สำเร็จ');
+        renderList(res.items || [], keyword);
+      } catch (err) {
+        listBox.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">ไม่สามารถดึงข้อมูลได้: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderList(items, keyword) {
+      if (!items.length) {
+        listInfo.classList.add('hidden');
+        listBox.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <div class="text-4xl mb-2">🔎</div>
+            <p class="font-semibold text-slate-600">${keyword ? `ไม่พบรายชื่อ "${esc(keyword)}" ในระบบ` : 'ยังไม่มีผู้ลงทะเบียน'}</p>
+            <button type="button" onclick="showTab('register')" class="mt-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5">ไปลงทะเบียน</button>
+          </div>`;
+        return;
+      }
+      listInfo.classList.remove('hidden');
+      listInfo.textContent = keyword ? `พบ ${items.length} รายชื่อ สำหรับ "${keyword}"` : `ผู้ลงทะเบียนทั้งหมด ${items.length} คน`;
+      listBox.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="w-full text-sm sm:text-base">
+            <thead class="bg-brand-50 text-brand-900">
+              <tr>
+                <th class="text-center font-bold px-3 py-3 w-16 sm:w-20">ลำดับ</th>
+                <th class="text-left font-bold px-3 sm:px-5 py-3">ชื่อ - ฉายา/นามสกุล</th>
+                <th class="text-left font-bold px-3 sm:px-5 py-3 hidden sm:table-cell w-48">วันเวลาที่ลงทะเบียน</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(it => `<tr class="border-t border-slate-100 hover:bg-slate-50">
+                <td class="text-center px-3 py-3 font-semibold text-slate-500" style="font-variant-numeric:tabular-nums">${esc(it.no)}</td>
+                <td class="px-3 sm:px-5 py-3">
+                  <div class="font-semibold">${esc(it.name)}</div>
+                  <div class="text-xs text-slate-500 sm:hidden">${thaiDate(it.date)}</div>
+                </td>
+                <td class="px-3 sm:px-5 py-3 text-slate-600 hidden sm:table-cell">${thaiDate(it.date)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      listLoaded = true;
+      loadList(document.getElementById('searchInput').value.trim());
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      listBox.innerHTML = '';
+      listInfo.classList.add('hidden');
+      document.getElementById('searchInput').focus();
+    });
+  </script>
+</body>
+</html>
