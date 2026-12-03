@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบประเมินความพึงพอใจโครงการสัมมนาวิชาการออนไลน์</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 500: '#ec4899', 600: '#db2777', 700: '#be185d', 800: '#9d174d', 900: '#831843' },
+            gold:  { 100: '#fef3c7', 400: '#fbbf24', 500: '#d4a017', 600: '#b45309' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Sarabun', sans-serif; }
+    .scale-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .scale-opt span { transition: all .15s ease; }
+    .scale-opt input:checked + span { background: #db2777; border-color: #be185d; color: #fff; transform: scale(1.08); box-shadow: 0 4px 10px rgba(219,39,119,.3); }
+    .scale-opt input:focus-visible + span { outline: 3px solid #fbcfe8; outline-offset: 2px; }
+    .choice input:checked + span { border-color: #db2777; background: #fdf2f8; color: #9d174d; }
+    .choice input:checked + span .dot { border-color: #db2777; background: radial-gradient(#db2777 45%, transparent 50%); }
+    .choice input[type=checkbox]:checked + span .dot { background: #db2777; }
+    .choice input:focus-visible + span { outline: 3px solid #fbcfe8; outline-offset: 2px; }
+    .q-missing { background: #fef2f2 !important; border-color: #fca5a5 !important; }
+    .tab-btn[aria-selected="true"] { background: #fff; color: #be185d; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    #loading { backdrop-filter: blur(3px); }
+    .spinner { width: 56px; height: 56px; border: 5px solid #fbcfe8; border-top-color: #db2777; border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .swal2-popup { font-family: 'Sarabun', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-brand-50 via-white to-amber-50 min-h-screen text-slate-800">
+
+  <!-- ===================== Loading Overlay ===================== -->
+  <div id="loading" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-white/70">
+    <div class="bg-white rounded-2xl shadow-xl px-8 py-7 flex flex-col items-center gap-4 border border-brand-100 max-w-xs mx-4 text-center">
+      <div class="spinner"></div>
+      <div id="loadingText" class="font-semibold text-brand-800">กำลังโหลด...</div>
+      <div id="loadingSub" class="text-xs text-slate-500"></div>
+    </div>
+  </div>
+
+  <!-- ===================== Header ===================== -->
+  <header class="bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center">
+      <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-4 py-1 text-xs sm:text-sm mb-4">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.8 4.7a3.4 3.4 0 001.9-.8 3.4 3.4 0 014.4 0 3.4 3.4 0 001.9.8 3.4 3.4 0 013.1 3.1c.1.7.3 1.4.8 1.9a3.4 3.4 0 010 4.4 3.4 3.4 0 00-.8 1.9 3.4 3.4 0 01-3.1 3.1 3.4 3.4 0 00-1.9.8 3.4 3.4 0 01-4.4 0 3.4 3.4 0 00-1.9-.8 3.4 3.4 0 01-3.1-3.1 3.4 3.4 0 00-.8-1.9 3.4 3.4 0 010-4.4 3.4 3.4 0 00.8-1.9 3.4 3.4 0 013.1-3.1z"/></svg>
+        ทำแบบประเมินเพื่อรับเกียรติบัตรออนไลน์
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">แบบประเมินความพึงพอใจโครงการสัมมนาวิชาการออนไลน์</h1>
+      <p class="mt-3 text-base sm:text-lg text-brand-50 font-medium">เรื่อง พลิกโฉมการจัดการเรียนการสอนของผู้นำในยุคปัญญาประดิษฐ์ (AI) โดยไม่ละทิ้งคุณค่าความเป็นมนุษย์</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs sm:text-sm">
+        <span class="bg-white/15 rounded-lg px-3 py-1">รายวิชา สัมมนาภาวะผู้นำทางการศึกษาในยุคการเปลี่ยนแปลง</span>
+        <span class="bg-white/15 rounded-lg px-3 py-1">วันพฤหัสบดีที่ 3 ธันวาคม 2569 เวลา 17.00 – 19.00 น.</span>
+        <span class="bg-white/15 rounded-lg px-3 py-1">ผ่านระบบ Zoom Meeting</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== Tabs ===================== -->
+  <nav class="max-w-5xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+    <div class="bg-brand-100/90 backdrop-blur rounded-2xl p-1.5 grid grid-cols-2 gap-1.5 shadow-md border border-brand-200" role="tablist">
+      <button class="tab-btn rounded-xl py-3 px-2 text-sm sm:text-base font-bold text-brand-900/70 transition" role="tab" aria-selected="true" data-tab="survey">
+        📝 ทำแบบประเมิน / รับเกียรติบัตร
+      </button>
+      <button class="tab-btn rounded-xl py-3 px-2 text-sm sm:text-base font-bold text-brand-900/70 transition" role="tab" aria-selected="false" data-tab="search">
+        🔍 ค้นหา / ดาวน์โหลดเกียรติบัตร
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ===================== Survey ===================== -->
+    <section id="pane-survey" role="tabpanel">
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 sm:p-5 text-sm sm:text-base mb-6">
+        <strong>คำชี้แจง</strong> แบบประเมินฉบับนี้จัดทำขึ้นเพื่อรวบรวมข้อมูลความคิดเห็นและความพึงพอใจของผู้เข้าร่วมสัมมนา
+        สำหรับนำไปใช้สรุปผลการดำเนินงานและพัฒนาการจัดกิจกรรมวิชาการในครั้งต่อไป
+        เมื่อตอบครบทุกข้อและกดบันทึก ระบบจะสร้างเกียรติบัตรให้ท่านโดยอัตโนมัติ
+      </div>
+
+      <form id="surveyForm" novalidate class="space-y-6">
+
+        <!-- ส่วนที่ 1 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-brand-50 border-b border-brand-100 px-5 py-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-800">ส่วนที่ 1 ข้อมูลทั่วไปของผู้ตอบแบบประเมิน</h2>
+          </div>
+          <div class="p-5 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4" data-q="name">
+              <div>
+                <label for="prefix" class="block font-semibold mb-1.5">คำนำหน้า</label>
+                <input id="prefix" name="prefix" list="prefixList" maxlength="50" placeholder="เช่น นาย, นาง, ดร., พระมหา"
+                       class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+                <datalist id="prefixList">
+                  <option value="นาย"><option value="นาง"><option value="นางสาว"><option value="พระ"><option value="พระมหา">
+                  <option value="ดร."><option value="ผศ.ดร."><option value="รศ.ดร.">
+                </datalist>
+              </div>
+              <div>
+                <label for="fullname" class="block font-semibold mb-1.5">ชื่อ-นามสกุล (สำหรับพิมพ์ในเกียรติบัตร) <span class="text-red-500">*</span></label>
+                <input id="fullname" name="fullname" required maxlength="150" placeholder="ชื่อ นามสกุล"
+                       class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+              </div>
+            </div>
+
+            <div data-q="gender" class="rounded-xl border border-transparent p-1 -m-1">
+              <p class="font-semibold mb-2">เพศ <span class="text-red-500">*</span></p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="genderGroup"></div>
+            </div>
+
+            <div data-q="status" class="rounded-xl border border-transparent p-1 -m-1">
+              <p class="font-semibold mb-2">สถานภาพผู้เข้าร่วมสัมมนา <span class="text-red-500">*</span></p>
+              <div class="grid grid-cols-1 gap-2" id="statusGroup"></div>
+            </div>
+
+            <div>
+              <label for="email" class="block font-semibold mb-1.5">E-Mail</label>
+              <input id="email" name="email" type="email" maxlength="150" placeholder="name@example.com"
+                     class="w-full rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 2 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-brand-50 border-b border-brand-100 px-5 py-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-800">ส่วนที่ 2 ความพึงพอใจต่อการเข้าร่วมสัมมนา</h2>
+            <p class="text-sm text-slate-600 mt-1">โปรดเลือกระดับความพึงพอใจที่ตรงกับความคิดเห็นของท่านมากที่สุด</p>
+            <p class="text-xs sm:text-sm text-brand-700 mt-1 font-medium">5 = มากที่สุด &nbsp;|&nbsp; 4 = มาก &nbsp;|&nbsp; 3 = ปานกลาง &nbsp;|&nbsp; 2 = น้อย &nbsp;|&nbsp; 1 = น้อยที่สุด</p>
+          </div>
+          <div class="p-3 sm:p-5 space-y-6" id="part2"></div>
+        </div>
+
+        <!-- ส่วนที่ 3 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-brand-50 border-b border-brand-100 px-5 py-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-800">ส่วนที่ 3 วัดสมรรถนะและทัศนคติของผู้เข้าร่วมสัมมนา</h2>
+            <p class="text-xs sm:text-sm text-brand-700 mt-1 font-medium">5 = เห็นด้วยอย่างยิ่ง &nbsp;|&nbsp; 4 = เห็นด้วย &nbsp;|&nbsp; 3 = ไม่แน่ใจ &nbsp;|&nbsp; 2 = ไม่เห็นด้วย &nbsp;|&nbsp; 1 = ไม่เห็นด้วยอย่างยิ่ง</p>
+          </div>
+          <div class="p-3 sm:p-5" id="part3"></div>
+        </div>
+
+        <!-- ส่วนที่ 4 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-brand-50 border-b border-brand-100 px-5 py-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-800">ส่วนที่ 4 สำรวจพฤติกรรมและความพร้อม</h2>
+          </div>
+          <div class="p-5 space-y-6">
+            <div data-q="ai_level" class="rounded-xl border border-transparent p-1 -m-1">
+              <p class="font-semibold mb-2">1. ระดับประสบการณ์การใช้เครื่องมือ AI ในการทำงานและการจัดการเรียนการสอนของท่านในปัจจุบัน <span class="text-red-500">*</span></p>
+              <div class="grid grid-cols-1 gap-2" id="aiLevelGroup"></div>
+            </div>
+            <div data-q="ai_use" class="rounded-xl border border-transparent p-1 -m-1">
+              <p class="font-semibold mb-2">2. หลังเข้าร่วมสัมมนาครั้งนี้ ท่านตั้งใจจะนำแนวคิดไปประยุกต์ใช้ในด้านใดมากที่สุด <span class="text-slate-500 font-normal">(เลือกได้มากกว่า 1 ข้อ)</span> <span class="text-red-500">*</span></p>
+              <div class="grid grid-cols-1 gap-2" id="aiUseGroup"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 5 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-brand-50 border-b border-brand-100 px-5 py-4">
+            <h2 class="text-lg sm:text-xl font-bold text-brand-800">ส่วนที่ 5 ข้อเสนอแนะ</h2>
+          </div>
+          <div class="p-5">
+            <textarea id="suggestion" name="suggestion" rows="4" maxlength="2000" placeholder="ข้อเสนอแนะเพิ่มเติม (ถ้ามี)"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button type="submit" id="submitBtn"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-bold text-lg px-8 py-3.5 shadow-lg shadow-brand-200 transition disabled:opacity-60">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            บันทึกข้อมูลและรับเกียรติบัตร
+          </button>
+          <button type="reset" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-semibold px-6 py-3.5 text-slate-600 transition">ล้างแบบฟอร์ม</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== Search ===================== -->
+    <section id="pane-search" role="tabpanel" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-lg sm:text-xl font-bold text-brand-800 mb-1">ค้นหาและดาวน์โหลดเกียรติบัตร</h2>
+        <p class="text-sm text-slate-500 mb-4">พิมพ์ชื่อหรือ ID เกียรติบัตร (หากไม่พิมพ์แล้วกดค้นหา ระบบจะแสดงข้อมูลทั้งหมด)</p>
+        <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+          <input id="searchInput" type="search" placeholder="เช่น สมชาย หรือ 001"
+                 class="flex-1 rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500">
+          <div class="grid grid-cols-2 sm:flex gap-3">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+              ค้นหา
+            </button>
+            <button type="button" id="clearBtn" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-semibold px-6 py-3 text-slate-600 transition">ล้างการค้นหา</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="resultInfo" class="text-sm text-slate-500 mt-6 mb-3 hidden"></div>
+      <div id="results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="bg-gradient-to-r from-brand-800 to-brand-700 text-white mt-6">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-center">
+      <p class="text-base sm:text-lg font-semibold leading-relaxed">
+        ขอขอบคุณที่ท่านที่เข้าร่วมการสัมมนา ในหัวข้อ พลิกโฉมการจัดการเรียนการสอนของผู้นำในยุคปัญญาประดิษฐ์ (AI) โดยไม่ละทิ้งคุณค่าความเป็นมนุษย์
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+     * ตั้งค่า: URL ของ Google Apps Script Web App
+     * ============================================================ */
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwT2S3BMcfpJVqcA9VKnIK3SSrpwXM5tv1vAjWFjhVEFFikUhJyKXizFqIqYA7b1Z--OQ/exec';
+
+    /* ============================================================
+     * ข้อมูลแบบประเมิน (จากไฟล์ แบบประเมินความพึงพอใจโครงการสัมมนาวิชาการ.docx)
+     * ============================================================ */
+    const GENDERS = ['ชาย', 'หญิง', 'ทางเลือก'];
+    const STATUSES = [
+      'นิสิตหลักสูตรประกาศนียบัตรบัณฑิตชั้นสูง',
+      'คณาจารย์ / ผู้บริหารสถานศึกษา',
+      'บุคลากรทางการศึกษา / บุคคลทั่วไป'
+    ];
+    const PART2 = [
+      { title: 'ด้านที่ 1 ด้านกระบวนการ/ขั้นตอนการให้บริการ', items: [
+        ['q1_1', '1.1 การประชาสัมพันธ์และแจ้งข้อมูลการเข้าร่วมสัมมนาล่วงหน้า'],
+        ['q1_2', '1.2 ความสะดวกในการลงทะเบียนและช่องทางการเข้าห้องสัมมนาออนไลน์ (Zoom)'],
+        ['q1_3', '1.3 การดำเนินงานและลำดับขั้นตอนการจัดสัมมนาเป็นระบบชัดเจน'],
+        ['q1_4', '1.4 รูปแบบการจัดกิจกรรมสัมมนาออนไลน์มีความเหมาะสมกับเนื้อหา'],
+        ['q1_5', '1.5 ความเหมาะสมของวันและระยะเวลาในการจัดสัมมนา (17.00 – 19.00 น.)']
+      ]},
+      { title: 'ด้านที่ 2 ด้านระบบเทคโนโลยีและสื่อประกอบการสัมมนา', items: [
+        ['q2_1', '2.1 ความเสถียรและความคมชัดของภาพและเสียงในระบบประชุมออนไลน์ (Zoom)'],
+        ['q2_2', '2.2 ความน่าสนใจและความเหมาะสมของสื่อนำเสนอ (Presentation) ประกอบการบรรยาย'],
+        ['q2_3', '2.3 ความสะดวกในการเข้าถึงเอกสารประกอบการสัมมนาหรือช่องทางติดต่อประสานงาน']
+      ]},
+      { title: 'ด้านที่ 3 ด้านการให้บริการของคณะผู้จัดสัมมนา', items: [
+        ['q3_1', '3.1 ความพร้อมและความสุภาพในการให้บริการของคณะผู้จัดสัมมนา'],
+        ['q3_2', '3.2 การประสานงานและให้ข้อมูลชี้แจงรายละเอียดก่อนและระหว่างการสัมมนา'],
+        ['q3_3', '3.3 การอำนวยความสะดวกและการแก้ไขปัญหาทางเทคนิคระหว่างการสัมมนาออนไลน์'],
+        ['q3_4', '3.4 การเปิดช่องทางให้คำแนะนำหรือตอบข้อซักถามแก่ผู้เข้าร่วมสัมมนา']
+      ]},
+      { title: 'ด้านที่ 4 ด้านความรู้ความเข้าใจและการนำไปประยุกต์ใช้', items: [
+        ['q4_1', '4.1 ความรู้ความเข้าใจในแนวคิดการจัดการเรียนการสอนยุค AI และคุณค่าความเป็นมนุษย์ ก่อนเข้าร่วมสัมมนา'],
+        ['q4_2', '4.2 ความรู้ความเข้าใจในแนวคิดการจัดการเรียนการสอนยุค AI และคุณค่าความเป็นมนุษย์ หลังเข้าร่วมสัมมนา'],
+        ['q4_3', '4.3 ความสามารถในการเชื่อมโยงบทบาทภาวะผู้นำทางการศึกษากับการใช้เทคโนโลยี AI อย่างมีจริยธรรม'],
+        ['q4_4', '4.4 ความสามารถในการนำความรู้และแนวคิดไปบูรณาการต่อยอดในการจัดการเรียนการสอนหรือการทำงาน']
+      ]},
+      { title: 'ด้านที่ 5 ด้านวิทยากร (ผู้ช่วยศาสตราจารย์ ดร. สิงห์ สิงห์ขจร)', items: [
+        ['q5_1', '5.1 ความรอบรู้ ความเชี่ยวชาญ และประสบการณ์ในเนื้อหาที่บรรยาย'],
+        ['q5_2', '5.2 ความสามารถในการถ่ายทอดเนื้อหาให้ชัดเจน เข้าใจง่าย และเป็นลำดับขั้นตอน'],
+        ['q5_3', '5.3 การสร้างบรรยากาศการเรียนรู้และการกระตุ้นความสนใจของผู้เข้าร่วมสัมมนาออนไลน์'],
+        ['q5_4', '5.4 การเปิดโอกาสให้ผู้เข้าร่วมสัมมนาได้ซักถาม แลกเปลี่ยนความคิดเห็น และมีส่วนร่วม']
+      ]}
+    ];
+    const PART3 = [
+      ['c1', '1. ท่านตระหนักถึงความสำคัญของการรักษา "คุณค่าความเป็นมนุษย์" (เช่น ความเห็นอกเห็นใจ จริยธรรม การคิดเชิงวิพากษ์) ควบคู่กับการใช้ AI'],
+      ['c2', '2. ท่านมีความมั่นใจในการเลือกใช้เครื่องมือ AI มาช่วยออกแบบกิจกรรมการเรียนการสอนหรือการบริหารงาน'],
+      ['c3', '3. ท่านสามารถแยกแยะข้อจำกัด ความเสี่ยง และประเด็นด้านจริยธรรมจากการนำ AI มาใช้ในสถานศึกษาได้'],
+      ['c4', '4. ท่านมีแนวคิดในการปรับรูปแบบการวัดและประเมินผลผู้เรียนให้เหมาะสมกับยุคสมัยที่ผู้เรียนเข้าถึง AI ได้ง่าย'],
+      ['c5', '5. ท่านพร้อมที่จะถ่ายทอดหรือแลกเปลี่ยนองค์ความรู้จากการสัมมนาครั้งนี้ให้กับเพื่อนร่วมงานในหน่วยงาน']
+    ];
+    const AI_LEVELS = [
+      'ยังไม่เคยใช้งาน / เพิ่งเริ่มต้นศึกษา',
+      'ใช้งานเบื้องต้น (เช่น ใช้ค้นหาข้อมูล สรุปบทความ แปลภาษา)',
+      'ใช้งานระดับกลาง (เช่น ใช้ช่วยร่างแผนการสอน สร้างสื่อ สร้างแบบทดสอบ)',
+      'ใช้งานระดับสูง (เช่น ออกแบบคำสั่งซับซ้อน บูรณาการ AI ในกระบวนการเรียนรู้ของนักศึกษาอย่างเป็นระบบ)'
+    ];
+    const AI_USES = [
+      'ออกแบบกิจกรรมการเรียนรู้ที่ส่งเสริมการคิดวิเคราะห์และจริยธรรมการใช้ AI',
+      'ปรับปรุงวิธีการวัดและประเมินผลผู้เรียนให้เน้นกระบวนการและทักษะมนุษย์',
+      'พัฒนาสื่อการสอนและนวัตกรรมการเรียนรู้ด้วยเครื่องมือ AI',
+      'วางนโยบายหรือแนวปฏิบัติการใช้ AI อย่างสร้างสรรค์ในชั้นเรียน/หน่วยงาน',
+      'พัฒนาตนเองและสร้างเครือข่ายแลกเปลี่ยนเรียนรู้กับคณาจารย์/นักศึกษา'
+    ];
+
+    /* ============================================================
+     * Render
+     * ============================================================ */
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function choiceHtml(name, value, type) {
+      return `<label class="choice block cursor-pointer">
+        <input type="${type}" name="${name}" value="${esc(value)}" class="sr-only">
+        <span class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-3 transition">
+          <span class="dot mt-0.5 shrink-0 w-5 h-5 border-2 border-slate-300 ${type === 'checkbox' ? 'rounded-md' : 'rounded-full'}"></span>
+          <span>${esc(value)}</span>
+        </span>
+      </label>`;
+    }
+
+    function ratingRowHtml(key, text) {
+      let opts = '';
+      for (let s = 5; s >= 1; s--) {
+        opts += `<label class="scale-opt relative cursor-pointer">
+          <input type="radio" name="${key}" value="${s}" aria-label="${s} คะแนน">
+          <span class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-300 bg-white font-bold text-slate-600 hover:border-brand-500">${s}</span>
+        </label>`;
+      }
+      return `<div data-q="${key}" class="flex flex-col md:flex-row md:items-center gap-3 md:gap-6 rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3">
+        <div class="flex-1 text-[15px] leading-relaxed">${esc(text)} <span class="text-red-500">*</span></div>
+        <div class="flex gap-2 sm:gap-2.5 justify-between md:justify-end shrink-0">${opts}</div>
+      </div>`;
+    }
+
+    document.getElementById('genderGroup').innerHTML = GENDERS.map(v => choiceHtml('gender', v, 'radio')).join('');
+    document.getElementById('statusGroup').innerHTML = STATUSES.map(v => choiceHtml('status', v, 'radio')).join('');
+    document.getElementById('aiLevelGroup').innerHTML = AI_LEVELS.map(v => choiceHtml('ai_level', v, 'radio')).join('');
+    document.getElementById('aiUseGroup').innerHTML = AI_USES.map(v => choiceHtml('ai_use', v, 'checkbox')).join('');
+    document.getElementById('part2').innerHTML = PART2.map(sec => `
+      <div>
+        <h3 class="font-bold text-brand-700 mb-3 px-1 flex items-center gap-2">
+          <span class="w-1.5 h-5 rounded-full bg-gold-400 inline-block"></span>${esc(sec.title)}
+        </h3>
+        <div class="space-y-2">${sec.items.map(([k, t]) => ratingRowHtml(k, t)).join('')}</div>
+      </div>`).join('');
+    document.getElementById('part3').innerHTML = `<div class="space-y-2">${PART3.map(([k, t]) => ratingRowHtml(k, t)).join('')}</div>`;
+
+    const RATING_KEYS = [...PART2.flatMap(s => s.items.map(i => i[0])), ...PART3.map(i => i[0])];
+
+    /* ============================================================
+     * Tabs
+     * ============================================================ */
+    let searchLoadedOnce = false;
+    function showTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      document.getElementById('pane-survey').classList.toggle('hidden', tab !== 'survey');
+      document.getElementById('pane-search').classList.toggle('hidden', tab !== 'search');
+      if (tab === 'search' && !searchLoadedOnce) { searchLoadedOnce = true; doSearch(''); }
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+    if (location.hash === '#search') showTab('search');
+
+    /* ============================================================
+     * Loading overlay
+     * ============================================================ */
+    const loadingEl = document.getElementById('loading');
+    let loadingTimers = [];
+    function showLoading(text, steps) {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingSub').textContent = '';
+      loadingEl.classList.remove('hidden'); loadingEl.classList.add('flex');
+      (steps || []).forEach(([ms, t, sub]) => loadingTimers.push(setTimeout(() => {
+        document.getElementById('loadingText').textContent = t;
+        document.getElementById('loadingSub').textContent = sub || '';
+      }, ms)));
+    }
+    function hideLoading() {
+      loadingTimers.forEach(clearTimeout); loadingTimers = [];
+      loadingEl.classList.add('hidden'); loadingEl.classList.remove('flex');
+    }
+
+    /* ============================================================
+     * Validation & Submit
+     * ============================================================ */
+    const form = document.getElementById('surveyForm');
+
+    form.addEventListener('change', e => {
+      const box = e.target.closest('[data-q]');
+      if (box) box.classList.remove('q-missing');
+    });
+    document.getElementById('fullname').addEventListener('input', e => e.target.closest('[data-q]').classList.remove('q-missing'));
+    form.addEventListener('reset', () => setTimeout(() => form.querySelectorAll('.q-missing').forEach(el => el.classList.remove('q-missing'))));
+
+    function validate() {
+      const missing = [];
+      const mark = key => { const el = form.querySelector(`[data-q="${key}"]`); el.classList.add('q-missing'); missing.push(el); };
+
+      if (!form.fullname.value.trim()) mark('name');
+      ['gender', 'status', 'ai_level'].forEach(k => { if (!form.querySelector(`input[name="${k}"]:checked`)) mark(k); });
+      RATING_KEYS.forEach(k => { if (!form.querySelector(`input[name="${k}"]:checked`)) mark(k); });
+      if (!form.querySelector('input[name="ai_use"]:checked')) mark('ai_use');
+
+      const email = form.email.value.trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { ok: false, el: form.email, msg: 'รูปแบบ E-Mail ไม่ถูกต้อง' };
+      }
+      if (missing.length) {
+        missing.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        return { ok: false, el: missing[0], msg: `ยังตอบไม่ครบ ${missing.length} ข้อ (ข้อที่ยังไม่ได้ตอบถูกไฮไลต์สีแดงไว้)` };
+      }
+      return { ok: true };
+    }
+
+    async function callApi(method, params) {
+      const opts = { method, redirect: 'follow' };
+      let url = API_URL;
+      if (method === 'GET') {
+        url += '?' + new URLSearchParams(params).toString();
+      } else {
+        opts.body = new URLSearchParams(params); // simple request: ไม่มี preflight จึงใช้กับ Apps Script ได้
+      }
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = validate();
+      if (!v.ok) {
+        v.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        Swal.fire({ icon: 'warning', title: 'กรุณาตรวจสอบข้อมูล', text: v.msg, confirmButtonColor: '#db2777', confirmButtonText: 'ตกลง' });
+        return;
+      }
+
+      const params = { action: 'submit' };
+      new FormData(form).forEach((val, key) => { if (key !== 'ai_use') params[key] = String(val).trim(); });
+      params.ai_use = [...form.querySelectorAll('input[name="ai_use"]:checked')].map(i => i.value).join('; ');
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      showLoading('กำลังบันทึกข้อมูล...', [
+        [2500, 'กำลังสร้างเกียรติบัตร...', 'ระบบกำลังใส่ชื่อของท่านลงในเกียรติบัตร'],
+        [8000, 'กำลังบันทึกไฟล์ PDF...', 'ใช้เวลาประมาณ 10–20 วินาที กรุณาอย่าปิดหน้านี้']
+      ]);
+
+      try {
+        const res = await callApi('POST', params);
+        hideLoading();
+        if (!res.ok) throw new Error(res.message || 'เกิดข้อผิดพลาด');
+
+        form.reset();
+        searchLoadedOnce = false; // ให้แท็บค้นหาโหลดรายการใหม่ (มีของท่านแล้ว)
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const r = await Swal.fire({
+          icon: 'success',
+          title: 'บันทึกข้อมูลสำเร็จ',
+          html: `<p class="mb-3">ขอบคุณสำหรับการตอบแบบประเมิน ระบบได้สร้างเกียรติบัตรให้ท่านแล้ว</p>
+                 <div class="rounded-xl bg-brand-50 border border-brand-100 p-4 text-left text-sm space-y-1">
+                   <div><span class="text-slate-500">ID เกียรติบัตร:</span> <strong>${esc(res.id)}</strong></div>
+                   <div><span class="text-slate-500">ชื่อผู้รับ:</span> <strong>${esc(res.name)}</strong></div>
+                 </div>`,
+          showCancelButton: true,
+          confirmButtonText: 'ดูเอกสารเพื่อดาวน์โหลด',
+          cancelButtonText: 'ปิด',
+          confirmButtonColor: '#db2777'
+        });
+        if (r.isConfirmed) viewCertificate(res);
+      } catch (err) {
+        hideLoading();
+        Swal.fire({ icon: 'error', title: 'บันทึกไม่สำเร็จ', text: err.message, confirmButtonColor: '#db2777', confirmButtonText: 'ตกลง' });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ============================================================
+     * Search
+     * ============================================================ */
+    const resultsEl = document.getElementById('results');
+    const resultInfo = document.getElementById('resultInfo');
+    let lastItems = [];
+
+    function renderResults(items, keyword) {
+      lastItems = items;
+      resultInfo.classList.remove('hidden');
+      if (!items.length) {
+        resultInfo.textContent = '';
+        resultsEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <div class="text-4xl mb-2">🔎</div>
+            <p class="font-semibold text-slate-600">ไม่พบข้อมูลที่ค้นหา</p>
+          </div>`;
+        return;
+      }
+      resultInfo.textContent = keyword ? `พบ ${items.length} รายการ สำหรับ "${keyword}"` : `เกียรติบัตรทั้งหมด ${items.length} รายการ`;
+      resultsEl.innerHTML = items.map((it, i) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="inline-flex items-center rounded-full bg-gold-100 text-gold-600 text-xs font-bold px-3 py-1">ID ${esc(it.id)}</span>
+          </div>
+          <p class="text-xs text-slate-500">ชื่อผู้รับ</p>
+          <p class="font-bold text-lg text-slate-800 mb-4 break-words">${esc(it.name)}</p>
+          <button type="button" data-idx="${i}" class="view-btn mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2.5 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            ดูเอกสารเพื่อดาวน์โหลด
+          </button>
+        </div>`).join('');
+    }
+
+    resultsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.view-btn');
+      if (btn) viewCertificate(lastItems[Number(btn.dataset.idx)]);
+    });
+
+    async function doSearch(keyword) {
+      resultInfo.classList.add('hidden');
+      resultsEl.innerHTML = `<div class="col-span-full flex flex-col items-center gap-3 py-12 text-slate-500"><div class="spinner"></div>กำลังค้นหาข้อมูล...</div>`;
+      try {
+        const res = await callApi('GET', { action: 'search', q: keyword });
+        if (!res.ok) throw new Error(res.message || 'ค้นหาไม่สำเร็จ');
+        renderResults(res.items || [], keyword);
+      } catch (err) {
+        resultsEl.innerHTML = `<div class="col-span-full bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">ไม่สามารถดึงข้อมูลได้: ${esc(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      searchLoadedOnce = true;
+      doSearch(document.getElementById('searchInput').value.trim());
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      resultsEl.innerHTML = '';
+      resultInfo.classList.add('hidden');
+      document.getElementById('searchInput').focus();
+    });
+
+    /* ============================================================
+     * ดูเกียรติบัตร: แสดงภาพใน SweetAlert2 + ปุ่มเปิดในแท็บใหม่
+     * ============================================================ */
+    function fileIdOf(item) {
+      if (item.fileId) return item.fileId;
+      const m = String(item.url || '').match(/\/d\/([\w-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function viewCertificate(item) {
+      const id = fileIdOf(item);
+      const viewUrl = id ? `https://drive.google.com/file/d/${id}/view` : item.url;
+      const thumb = `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`;
+      const preview = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
+
+      Swal.fire({
+        title: `เกียรติบัตร ID ${esc(item.id)}`,
+        html: `<p class="text-slate-600 mb-3">${esc(item.name)}</p>
+               <div id="certBox" class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 min-h-[200px] flex items-center justify-center">
+                 <div id="certSpin" class="spinner"></div>
+                 <img id="certImg" src="${thumb}" alt="เกียรติบัตร ${esc(item.name)}" class="w-full h-auto hidden">
+               </div>`,
+        width: 900,
+        showCloseButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'เปิดในแท็บใหม่ / ดาวน์โหลด',
+        cancelButtonText: 'ปิด',
+        confirmButtonColor: '#db2777',
+        didOpen: () => {
+          const img = document.getElementById('certImg');
+          img.onload = () => { document.getElementById('certSpin').remove(); img.classList.remove('hidden'); };
+          img.onerror = () => {
+            // ภาพตัวอย่างโหลดไม่ได้ (เช่น ไฟล์ยังประมวลผลไม่เสร็จ) ใช้หน้า preview ของ Drive แทน
+            document.getElementById('certBox').innerHTML =
+              `<iframe src="${preview}" class="w-full" style="height:60vh;border:0" allow="autoplay"></iframe>`;
+          };
+        },
+        preConfirm: () => { window.open(viewUrl, '_blank', 'noopener'); return false; }
+      });
+    }
+  </script>
+</body>
+</html>

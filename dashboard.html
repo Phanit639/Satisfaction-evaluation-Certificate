@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ภาพรวมผลการประเมิน — สัมมนาวิชาการออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+        colors: { brand: { 50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 500: '#ec4899', 600: '#db2777', 700: '#be185d', 800: '#9d174d', 900: '#831843' } }
+      } }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface-1: #ffffff;
+      --text-primary: #191919;
+      --text-secondary: #666666;
+      --grid: #e7e7e7;
+      --axis: #c2c2c2;
+      --mark: #db2777;      /* ซีรีส์เดียว: สีชมพู มจร */
+      --mark-hover: #be185d;
+    }
+    body { font-family: 'Sarabun', sans-serif; }
+    .bar-track { position: relative; height: 22px; }
+    .bar-grid { position: absolute; inset: 0; pointer-events: none; }
+    .bar-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+    .bar-fill { position: absolute; left: 0; top: 4px; height: 14px; background: var(--mark); border-radius: 0 4px 4px 0; transition: width .4s ease, background .15s; }
+    .bar-row:hover .bar-fill, .bar-row:focus-visible .bar-fill { background: var(--mark-hover); }
+    .bar-row:focus-visible { outline: 2px solid #fbcfe8; outline-offset: 2px; border-radius: 6px; }
+    .col-fill { background: var(--mark); border-radius: 4px 4px 0 0; transition: height .4s ease; }
+    .col-wrap:hover .col-fill { background: var(--mark-hover); }
+    #tip { pointer-events: none; }
+    .num { font-variant-numeric: tabular-nums; }
+    .stale { opacity: .55; transition: opacity .2s; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .card { break-inside: avoid; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-[color:var(--text-primary)]">
+
+  <header class="bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="text-brand-100 text-sm font-medium">Dashboard ภาพรวมผลการประเมิน</p>
+          <h1 class="text-xl sm:text-3xl font-extrabold leading-snug mt-1">แบบประเมินความพึงพอใจโครงการสัมมนาวิชาการออนไลน์</h1>
+          <p class="text-brand-50 mt-1 text-sm sm:text-base">พลิกโฉมการจัดการเรียนการสอนของผู้นำในยุคปัญญาประดิษฐ์ (AI) โดยไม่ละทิ้งคุณค่าความเป็นมนุษย์</p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="refreshBtn" class="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 px-4 py-2 text-sm font-semibold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.6 15A7 7 0 0018.4 17M18.4 9A7 7 0 005.6 7"/></svg>
+            รีเฟรช
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl bg-white text-brand-800 hover:bg-brand-50 px-4 py-2 text-sm font-bold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z"/></svg>
+            พิมพ์ / บันทึก PDF
+          </button>
+        </div>
+      </div>
+      <p id="updatedAt" class="text-xs text-brand-100 mt-4"></p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="demoBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-sm font-medium">
+      กำลังแสดง <strong>ข้อมูลตัวอย่าง</strong> (เปิดด้วย ?demo=1) — ไม่ใช่ผลการประเมินจริง
+    </div>
+
+    <div id="state" class="flex flex-col items-center gap-3 py-24 text-slate-500">
+      <div class="w-12 h-12 rounded-full border-4 border-brand-100 border-t-brand-600 animate-spin"></div>
+      กำลังโหลดข้อมูล...
+    </div>
+
+    <div id="content" class="hidden space-y-6">
+
+      <!-- KPI -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpis"></section>
+
+      <!-- ค่าเฉลี่ยรายด้าน -->
+      <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+          <h2 class="text-lg font-bold">ค่าเฉลี่ยความพึงพอใจรายด้าน</h2>
+          <span class="text-xs text-[color:var(--text-secondary)]">คะแนนเต็ม 5.00 · ชี้ที่แถบเพื่อดู S.D. และจำนวน</span>
+        </div>
+        <p class="text-sm text-[color:var(--text-secondary)] mb-5">ส่วนที่ 2 (5 ด้าน) และส่วนที่ 3 สมรรถนะและทัศนคติ</p>
+        <div id="sectionBars"></div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-1">การกระจายระดับคะแนน (ส่วนที่ 2)</h2>
+          <p class="text-sm text-[color:var(--text-secondary)] mb-5">จำนวนคำตอบในแต่ละระดับ จากทุกข้อในส่วนที่ 2</p>
+          <div id="distBars"></div>
+        </section>
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-1">จำนวนผู้ตอบรายวัน</h2>
+          <p class="text-sm text-[color:var(--text-secondary)] mb-5">นับตามวันที่ส่งแบบประเมิน (เวลาประเทศไทย)</p>
+          <div id="dailyChart"></div>
+        </section>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-5">ผู้ตอบจำแนกตามเพศ</h2>
+          <div id="genderBars"></div>
+        </section>
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-5">ผู้ตอบจำแนกตามสถานภาพ</h2>
+          <div id="statusBars"></div>
+        </section>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-1">ระดับประสบการณ์การใช้ AI</h2>
+          <p class="text-sm text-[color:var(--text-secondary)] mb-5">ส่วนที่ 4 ข้อ 1 (เลือกได้ 1 ข้อ) · ร้อยละของผู้ตอบ</p>
+          <div id="aiLevelBars"></div>
+        </section>
+        <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h2 class="text-lg font-bold mb-1">ด้านที่ตั้งใจนำไปประยุกต์ใช้</h2>
+          <p class="text-sm text-[color:var(--text-secondary)] mb-5">ส่วนที่ 4 ข้อ 2 (เลือกได้หลายข้อ) · ร้อยละของผู้ตอบ เรียงจากมากไปน้อย</p>
+          <div id="aiUseBars"></div>
+        </section>
+      </div>
+
+      <!-- ตารางรายข้อ -->
+      <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 pb-3">
+          <h2 class="text-lg font-bold">ผลการวิเคราะห์รายข้อ</h2>
+          <p class="text-sm text-[color:var(--text-secondary)]">ค่าเฉลี่ย (x̄) ส่วนเบี่ยงเบนมาตรฐาน (S.D.) และระดับการแปลผล</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-brand-50 text-brand-900">
+              <tr>
+                <th class="text-left font-bold px-4 sm:px-6 py-3">รายการประเมิน</th>
+                <th class="text-right font-bold px-3 py-3 w-16">n</th>
+                <th class="text-right font-bold px-3 py-3 w-16">x̄</th>
+                <th class="text-right font-bold px-3 py-3 w-16">S.D.</th>
+                <th class="text-left font-bold px-4 sm:px-6 py-3 w-36">แปลผล</th>
+              </tr>
+            </thead>
+            <tbody id="itemTable"></tbody>
+          </table>
+        </div>
+        <p class="px-5 sm:px-6 py-4 text-xs text-[color:var(--text-secondary)] border-t border-slate-100">
+          เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด
+          (ส่วนที่ 3 ใช้ เห็นด้วยอย่างยิ่ง · เห็นด้วย · ไม่แน่ใจ · ไม่เห็นด้วย · ไม่เห็นด้วยอย่างยิ่ง)
+        </p>
+      </section>
+
+      <!-- ข้อเสนอแนะ -->
+      <section class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-baseline justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold">ข้อเสนอแนะ</h2>
+          <span id="sugCount" class="text-sm text-[color:var(--text-secondary)]"></span>
+        </div>
+        <div id="suggestions" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-8">
+    Dashboard แสดงเฉพาะสถิติภาพรวม ไม่มีข้อมูลระบุตัวตนของผู้ตอบ
+  </footer>
+
+  <div id="tip" class="fixed z-50 hidden max-w-xs rounded-lg bg-slate-900 text-white text-xs leading-relaxed px-3 py-2 shadow-lg"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwT2S3BMcfpJVqcA9VKnIK3SSrpwXM5tv1vAjWFjhVEFFikUhJyKXizFqIqYA7b1Z--OQ/exec';
+    const REFRESH_MS = 60000;
+
+    const GENDERS = ['ชาย', 'หญิง', 'ทางเลือก'];
+    const STATUSES = ['นิสิตหลักสูตรประกาศนียบัตรบัณฑิตชั้นสูง', 'คณาจารย์ / ผู้บริหารสถานศึกษา', 'บุคลากรทางการศึกษา / บุคคลทั่วไป'];
+    const AI_LEVELS = [
+      'ยังไม่เคยใช้งาน / เพิ่งเริ่มต้นศึกษา',
+      'ใช้งานเบื้องต้น (เช่น ใช้ค้นหาข้อมูล สรุปบทความ แปลภาษา)',
+      'ใช้งานระดับกลาง (เช่น ใช้ช่วยร่างแผนการสอน สร้างสื่อ สร้างแบบทดสอบ)',
+      'ใช้งานระดับสูง (เช่น ออกแบบคำสั่งซับซ้อน บูรณาการ AI ในกระบวนการเรียนรู้ของนักศึกษาอย่างเป็นระบบ)'
+    ];
+    const AI_USES = [
+      'ออกแบบกิจกรรมการเรียนรู้ที่ส่งเสริมการคิดวิเคราะห์และจริยธรรมการใช้ AI',
+      'ปรับปรุงวิธีการวัดและประเมินผลผู้เรียนให้เน้นกระบวนการและทักษะมนุษย์',
+      'พัฒนาสื่อการสอนและนวัตกรรมการเรียนรู้ด้วยเครื่องมือ AI',
+      'วางนโยบายหรือแนวปฏิบัติการใช้ AI อย่างสร้างสรรค์ในชั้นเรียน/หน่วยงาน',
+      'พัฒนาตนเองและสร้างเครือข่ายแลกเปลี่ยนเรียนรู้กับคณาจารย์/นักศึกษา'
+    ];
+    const SCALE2 = { 5: 'มากที่สุด', 4: 'มาก', 3: 'ปานกลาง', 2: 'น้อย', 1: 'น้อยที่สุด' };
+    const SCALE3 = { 5: 'เห็นด้วยอย่างยิ่ง', 4: 'เห็นด้วย', 3: 'ไม่แน่ใจ', 2: 'ไม่เห็นด้วย', 1: 'ไม่เห็นด้วยอย่างยิ่ง' };
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const f2 = x => Number(x || 0).toFixed(2);
+    const pct = (a, b) => b ? (a * 100 / b) : 0;
+    const level = (mean, part) => {
+      if (!mean) return '–';
+      const s = part === 3 ? SCALE3 : SCALE2;
+      return mean >= 4.51 ? s[5] : mean >= 3.51 ? s[4] : mean >= 2.51 ? s[3] : mean >= 1.51 ? s[2] : s[1];
+    };
+    const thaiDate = ymd => {
+      if (!ymd) return '–';
+      const [d, t] = ymd.split(' ');
+      const [y, m, dd] = d.split('-').map(Number);
+      const mon = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1];
+      return `${dd} ${mon} ${y + 543}${t ? ' ' + t + ' น.' : ''}`;
+    };
+
+    /* ---------------- tooltip (hover + keyboard focus) ---------------- */
+    const tip = document.getElementById('tip');
+    function moveTip(x, y) {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px';
+      tip.style.top = Math.max(8, y - h - 12) + 'px';
+    }
+    document.addEventListener('mouseover', e => {
+      const t = e.target.closest('[data-tip]');
+      if (!t) return;
+      tip.innerHTML = t.dataset.tip; tip.classList.remove('hidden'); moveTip(e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', e => { if (!tip.classList.contains('hidden')) moveTip(e.clientX, e.clientY); });
+    document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) tip.classList.add('hidden'); });
+    document.addEventListener('focusin', e => {
+      const t = e.target.closest('[data-tip]');
+      if (!t) return;
+      const r = t.getBoundingClientRect();
+      tip.innerHTML = t.dataset.tip; tip.classList.remove('hidden'); moveTip(r.left + r.width / 2, r.top);
+    });
+    document.addEventListener('focusout', () => tip.classList.add('hidden'));
+
+    /* ---------------- horizontal bars ----------------
+     * rows: [{ label, value, display, tip }], max: ค่าสูงสุดของแกน, ticks: เส้นกริด */
+    function hbars(el, rows, max, ticks, opts = {}) {
+      const grid = (ticks || []).map(t => `<i style="left:${t / max * 100}%"></i>`).join('');
+      el.innerHTML = rows.map(r => `
+        <div class="bar-row grid grid-cols-1 ${opts.wideLabel ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_64px]' : 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_64px]'} gap-x-4 gap-y-1 items-center py-2 cursor-default" tabindex="0" data-tip="${esc(r.tip)}">
+          <div class="text-sm leading-snug">${esc(r.label)}</div>
+          <div class="grid grid-cols-[minmax(0,1fr)_56px] sm:block gap-3 items-center">
+            <div class="bar-track"><div class="bar-grid">${grid}</div><div class="bar-fill" style="width:${Math.max(0, Math.min(100, r.value / max * 100))}%"></div></div>
+            <div class="sm:hidden text-right text-sm font-bold num">${esc(r.display)}</div>
+          </div>
+          <div class="hidden sm:block text-right text-sm font-bold num">${esc(r.display)}</div>
+        </div>`).join('') + (opts.axis ? `
+        <div class="hidden sm:grid ${opts.wideLabel ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_64px]' : 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_64px]'} gap-x-4 pt-1">
+          <div></div>
+          <div class="relative h-4 border-t border-[color:var(--axis)] text-[11px] text-[color:var(--text-secondary)] num">
+            ${ticks.map(t => `<span class="absolute -translate-x-1/2" style="left:${t / max * 100}%">${t}</span>`).join('')}
+          </div><div></div>
+        </div>` : '');
+    }
+
+    function countRows(map, order, total, sort) {
+      const keys = order.slice();
+      Object.keys(map || {}).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); }); // เช่น ค่าที่ไม่อยู่ในตัวเลือก
+      let rows = keys.map(k => ({ label: k, n: map[k] || 0 }));
+      if (sort) rows.sort((a, b) => b.n - a.n);
+      return rows.map(r => ({
+        label: r.label, value: pct(r.n, total),
+        display: `${pct(r.n, total).toFixed(1)}%`,
+        tip: `<strong>${esc(r.label)}</strong><br>${r.n} คน จาก ${total} คน (${pct(r.n, total).toFixed(1)}%)`
+      }));
+    }
+
+    /* ---------------- render ---------------- */
+    function render(s) {
+      const n = s.total;
+      document.getElementById('updatedAt').textContent =
+        `ข้อมูล ณ ${thaiDate(s.generatedAt)} · ส่งแบบประเมินล่าสุด ${thaiDate(s.lastAt)} · อัปเดตอัตโนมัติทุก 1 นาที`;
+
+      // KPI
+      const kpi = (label, value, sub, accent) => `
+        <div class="card bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 ${accent ? 'border-l-4 border-l-brand-600' : ''}">
+          <p class="text-xs sm:text-sm text-[color:var(--text-secondary)] font-medium">${label}</p>
+          <p class="text-2xl sm:text-4xl font-extrabold mt-1">${value}</p>
+          <p class="text-xs sm:text-sm text-[color:var(--text-secondary)] mt-1">${sub}</p>
+        </div>`;
+      document.getElementById('kpis').innerHTML =
+        kpi('ผู้ตอบแบบประเมินทั้งหมด', `${n.toLocaleString('th-TH')} <span class="text-base font-semibold text-slate-500">คน</span>`, `วันนี้ ${s.today} คน`) +
+        kpi('ความพึงพอใจภาพรวม (ส่วนที่ 2)', n ? f2(s.part2.mean) : '–', n ? `S.D. ${f2(s.part2.sd)} · ระดับ<strong class="text-brand-700"> ${level(s.part2.mean, 2)}</strong>` : 'ยังไม่มีข้อมูล', true) +
+        kpi('สมรรถนะและทัศนคติ (ส่วนที่ 3)', n ? f2(s.part3.mean) : '–', n ? `S.D. ${f2(s.part3.sd)} · ระดับ<strong class="text-brand-700"> ${level(s.part3.mean, 3)}</strong>` : 'ยังไม่มีข้อมูล') +
+        kpi('เกียรติบัตรที่ออกแล้ว', `${s.certificates.toLocaleString('th-TH')} <span class="text-base font-semibold text-slate-500">ฉบับ</span>`, n ? `คิดเป็น ${pct(s.certificates, n).toFixed(0)}% ของผู้ตอบ` : '–');
+
+      // ค่าเฉลี่ยรายด้าน
+      hbars(document.getElementById('sectionBars'), s.sections.map(sec => ({
+        label: sec.title, value: sec.mean, display: sec.n ? f2(sec.mean) : '–',
+        tip: `<strong>${esc(sec.title)}</strong><br>x̄ ${f2(sec.mean)} · S.D. ${f2(sec.sd)}<br>ระดับ ${level(sec.mean, sec.part)} · ${sec.n} คำตอบ`
+      })), 5, [0, 1, 2, 3, 4, 5], { axis: true });
+
+      // การกระจายคะแนน
+      const dist = s.distribution || {};
+      const dTotal = [1, 2, 3, 4, 5].reduce((a, k) => a + (dist[k] || 0), 0);
+      hbars(document.getElementById('distBars'), [5, 4, 3, 2, 1].map(k => ({
+        label: `${k} = ${SCALE2[k]}`, value: pct(dist[k] || 0, dTotal), display: `${pct(dist[k] || 0, dTotal).toFixed(1)}%`,
+        tip: `<strong>ระดับ ${k} (${SCALE2[k]})</strong><br>${(dist[k] || 0).toLocaleString('th-TH')} คำตอบ จาก ${dTotal.toLocaleString('th-TH')}`
+      })), 100, [0, 25, 50, 75, 100], {});
+
+      // รายวัน
+      renderDaily(s.daily || {});
+
+      // ข้อมูลทั่วไป / ส่วนที่ 4
+      hbars(document.getElementById('genderBars'), countRows(s.gender, GENDERS, n), 100, [0, 25, 50, 75, 100]);
+      hbars(document.getElementById('statusBars'), countRows(s.status, STATUSES, n), 100, [0, 25, 50, 75, 100], { wideLabel: true });
+      hbars(document.getElementById('aiLevelBars'), countRows(s.aiLevel, AI_LEVELS, n), 100, [0, 25, 50, 75, 100], { wideLabel: true });
+      hbars(document.getElementById('aiUseBars'), countRows(s.aiUse, AI_USES, n, true), 100, [0, 25, 50, 75, 100], { wideLabel: true });
+
+      // ตารางรายข้อ
+      let html = '';
+      s.sections.forEach(sec => {
+        html += `<tr class="bg-slate-50 border-t border-slate-200 font-bold">
+          <td class="px-4 sm:px-6 py-2.5">${esc(sec.title)}</td>
+          <td class="text-right px-3 num">${sec.n}</td><td class="text-right px-3 num">${f2(sec.mean)}</td>
+          <td class="text-right px-3 num">${f2(sec.sd)}</td><td class="px-4 sm:px-6">${level(sec.mean, sec.part)}</td></tr>`;
+        sec.keys.forEach(k => {
+          const it = s.items[k] || {};
+          html += `<tr class="border-t border-slate-100">
+            <td class="px-4 sm:px-6 py-2 pl-8 sm:pl-10 text-slate-700">${esc(it.label)}</td>
+            <td class="text-right px-3 num text-slate-500">${it.n || 0}</td><td class="text-right px-3 num">${f2(it.mean)}</td>
+            <td class="text-right px-3 num text-slate-500">${f2(it.sd)}</td><td class="px-4 sm:px-6 text-slate-600">${level(it.mean, sec.part)}</td></tr>`;
+        });
+      });
+      html += `<tr class="border-t-2 border-brand-200 bg-brand-50 font-extrabold text-brand-900">
+        <td class="px-4 sm:px-6 py-3">ภาพรวมความพึงพอใจ (ส่วนที่ 2)</td>
+        <td class="text-right px-3 num">${s.part2.n}</td><td class="text-right px-3 num">${f2(s.part2.mean)}</td>
+        <td class="text-right px-3 num">${f2(s.part2.sd)}</td><td class="px-4 sm:px-6">${level(s.part2.mean, 2)}</td></tr>`;
+      document.getElementById('itemTable').innerHTML = html;
+
+      // ข้อเสนอแนะ
+      const sug = s.suggestions || [];
+      document.getElementById('sugCount').textContent = `${sug.length} รายการ`;
+      document.getElementById('suggestions').innerHTML = sug.length
+        ? sug.map(x => `<div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <p class="text-sm leading-relaxed whitespace-pre-line">${esc(x.text)}</p>
+            <p class="text-xs text-[color:var(--text-secondary)] mt-2">${thaiDate(x.date)}</p></div>`).join('')
+        : '<p class="text-sm text-[color:var(--text-secondary)] col-span-full">ยังไม่มีข้อเสนอแนะ</p>';
+    }
+
+    function renderDaily(daily) {
+      const el = document.getElementById('dailyChart');
+      const days = Object.keys(daily).sort();
+      if (!days.length) { el.innerHTML = '<p class="text-sm text-[color:var(--text-secondary)] py-10 text-center">ยังไม่มีข้อมูล</p>'; return; }
+      if (days.length === 1) {
+        el.innerHTML = `<div class="py-6 text-center"><p class="text-5xl font-extrabold">${daily[days[0]]}</p>
+          <p class="text-sm text-[color:var(--text-secondary)] mt-2">คน ในวันที่ ${thaiDate(days[0])}</p></div>`;
+        return;
+      }
+      // เติมวันที่ไม่มีผู้ตอบให้เป็น 0 (แสดงช่วงสูงสุด 31 วันล่าสุด)
+      const all = [];
+      const d = new Date(days[0] + 'T00:00:00'), end = new Date(days[days.length - 1] + 'T00:00:00');
+      for (; d <= end; d.setDate(d.getDate() + 1)) {
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        all.push([k, daily[k] || 0]);
+      }
+      const shown = all.slice(-31);
+      const max = Math.max(...shown.map(x => x[1]), 1);
+      const step = Math.ceil(shown.length / 7); // ป้ายวันที่ไม่ให้ชนกัน
+      el.innerHTML = `
+        <div class="flex items-end gap-[2px] h-44 border-b border-[color:var(--axis)]">
+          ${shown.map(([k, v]) => `<div class="col-wrap flex-1 h-full flex flex-col justify-end cursor-default" tabindex="0"
+              data-tip="<strong>${thaiDate(k)}</strong><br>${v} คน">
+              <div class="col-fill w-full" style="height:${v / max * 100}%"></div></div>`).join('')}
+        </div>
+        <div class="flex gap-[2px] mt-1 text-[11px] text-[color:var(--text-secondary)] num">
+          ${shown.map(([k], i) => `<div class="flex-1 text-center whitespace-nowrap overflow-visible">${i % step === 0 ? Number(k.slice(8)) + '/' + Number(k.slice(5, 7)) : ''}</div>`).join('')}
+        </div>
+        <p class="text-xs text-[color:var(--text-secondary)] mt-2">สูงสุด ${max} คน/วัน</p>`;
+    }
+
+    /* ---------------- data ---------------- */
+    const params = new URLSearchParams(location.search);
+    const DEMO = params.get('demo') === '1';
+
+    async function load() {
+      const content = document.getElementById('content');
+      if (!content.classList.contains('hidden')) content.classList.add('stale'); // คงหน้าเดิมไว้ระหว่างโหลดใหม่
+      try {
+        let stats;
+        if (DEMO) {
+          stats = demoStats();
+        } else {
+          const q = new URLSearchParams({ action: 'stats' });
+          if (params.get('key')) q.set('key', params.get('key'));
+          const res = await fetch(`${API_URL}?${q}`, { redirect: 'follow' }).then(r => r.json());
+          if (!res.ok) throw new Error(res.message || 'โหลดข้อมูลไม่สำเร็จ');
+          stats = res.stats;
+        }
+        render(stats);
+        document.getElementById('state').classList.add('hidden');
+        content.classList.remove('hidden', 'stale');
+      } catch (err) {
+        content.classList.remove('stale');
+        if (content.classList.contains('hidden')) {
+          document.getElementById('state').innerHTML =
+            `<div class="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center max-w-lg">
+              <p class="font-bold mb-1">ไม่สามารถโหลดข้อมูลได้</p><p class="text-sm">${esc(err.message)}</p></div>`;
+        }
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', load);
+    if (DEMO) document.getElementById('demoBanner').classList.remove('hidden');
+    load();
+    setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+
+    /* ---------------- ข้อมูลตัวอย่างสำหรับดูหน้าตา (?demo=1) ---------------- */
+    function demoStats() {
+      const labels = {
+        q1_1: '1.1 การประชาสัมพันธ์และแจ้งข้อมูลล่วงหน้า', q1_2: '1.2 ความสะดวกในการลงทะเบียนและเข้าห้อง Zoom', q1_3: '1.3 การดำเนินงานและลำดับขั้นตอนเป็นระบบชัดเจน',
+        q1_4: '1.4 รูปแบบกิจกรรมออนไลน์เหมาะสมกับเนื้อหา', q1_5: '1.5 ความเหมาะสมของวันและระยะเวลา', q2_1: '2.1 ความเสถียร/คมชัดของภาพและเสียง (Zoom)',
+        q2_2: '2.2 ความน่าสนใจและเหมาะสมของสื่อนำเสนอ', q2_3: '2.3 ความสะดวกในการเข้าถึงเอกสาร/ช่องทางติดต่อ', q3_1: '3.1 ความพร้อมและความสุภาพของคณะผู้จัด',
+        q3_2: '3.2 การประสานงานและให้ข้อมูลชี้แจง', q3_3: '3.3 การอำนวยความสะดวกและแก้ปัญหาทางเทคนิค', q3_4: '3.4 การเปิดช่องทางให้คำแนะนำ/ตอบข้อซักถาม',
+        q4_1: '4.1 ความรู้ความเข้าใจ ก่อนเข้าร่วมสัมมนา', q4_2: '4.2 ความรู้ความเข้าใจ หลังเข้าร่วมสัมมนา', q4_3: '4.3 เชื่อมโยงภาวะผู้นำกับการใช้ AI อย่างมีจริยธรรม',
+        q4_4: '4.4 นำความรู้ไปบูรณาการต่อยอด', q5_1: '5.1 วิทยากร: ความรอบรู้และความเชี่ยวชาญ', q5_2: '5.2 วิทยากร: การถ่ายทอดเนื้อหา',
+        q5_3: '5.3 วิทยากร: การสร้างบรรยากาศการเรียนรู้', q5_4: '5.4 วิทยากร: การเปิดโอกาสให้ซักถาม/มีส่วนร่วม',
+        c1: 'ส่วน3-1 ตระหนักถึงคุณค่าความเป็นมนุษย์ควบคู่กับ AI', c2: 'ส่วน3-2 มั่นใจในการเลือกใช้เครื่องมือ AI', c3: 'ส่วน3-3 แยกแยะข้อจำกัด/ความเสี่ยง/จริยธรรมของ AI',
+        c4: 'ส่วน3-4 แนวคิดปรับการวัดและประเมินผลในยุค AI', c5: 'ส่วน3-5 พร้อมถ่ายทอด/แลกเปลี่ยนองค์ความรู้'
+      };
+      const secs = [
+        [2, 'ด้านที่ 1 กระบวนการ/ขั้นตอนการให้บริการ', ['q1_1', 'q1_2', 'q1_3', 'q1_4', 'q1_5']],
+        [2, 'ด้านที่ 2 ระบบเทคโนโลยีและสื่อประกอบการสัมมนา', ['q2_1', 'q2_2', 'q2_3']],
+        [2, 'ด้านที่ 3 การให้บริการของคณะผู้จัดสัมมนา', ['q3_1', 'q3_2', 'q3_3', 'q3_4']],
+        [2, 'ด้านที่ 4 ความรู้ความเข้าใจและการนำไปประยุกต์ใช้', ['q4_1', 'q4_2', 'q4_3', 'q4_4']],
+        [2, 'ด้านที่ 5 วิทยากร', ['q5_1', 'q5_2', 'q5_3', 'q5_4']],
+        [3, 'ส่วนที่ 3 สมรรถนะและทัศนคติ', ['c1', 'c2', 'c3', 'c4', 'c5']]
+      ];
+      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      const N = 48, items = {};
+      Object.keys(labels).forEach(k => {
+        const m = k === 'q4_1' ? 3.2 + rnd() * .4 : 4.1 + rnd() * .8;
+        items[k] = { key: k, label: labels[k], n: N, mean: +m.toFixed(2), sd: +(.45 + rnd() * .35).toFixed(2) };
+      });
+      const avg = ks => +(ks.reduce((a, k) => a + items[k].mean, 0) / ks.length).toFixed(2);
+      const sections = secs.map(([part, title, keys]) => ({ part, title, keys, n: N * keys.length, mean: avg(keys), sd: +(.5 + rnd() * .2).toFixed(2) }));
+      const p2keys = secs.filter(s => s[0] === 2).flatMap(s => s[2]);
+      return {
+        total: N, certificates: N, today: 31, lastAt: '2026-12-03 19:42', generatedAt: '2026-12-03 19:45',
+        part2: { n: N * p2keys.length, mean: avg(p2keys), sd: 0.61 }, part3: { n: N * 5, mean: avg(secs[5][2]), sd: 0.58 },
+        sections, items, distribution: { 1: 4, 2: 15, 3: 92, 4: 371, 5: 478 },
+        gender: { 'ชาย': 21, 'หญิง': 25, 'ทางเลือก': 2 },
+        status: { [STATUSES[0]]: 30, [STATUSES[1]]: 11, [STATUSES[2]]: 7 },
+        aiLevel: { [AI_LEVELS[0]]: 5, [AI_LEVELS[1]]: 22, [AI_LEVELS[2]]: 16, [AI_LEVELS[3]]: 5 },
+        aiUse: { [AI_USES[0]]: 34, [AI_USES[1]]: 27, [AI_USES[2]]: 38, [AI_USES[3]]: 12, [AI_USES[4]]: 20 },
+        daily: { '2026-12-01': 0, '2026-12-02': 6, '2026-12-03': 31, '2026-12-04': 8, '2026-12-05': 3 },
+        suggestions: [
+          { text: 'อยากให้มีการจัดสัมมนาในหัวข้อนี้ต่อเนื่อง และเพิ่มเวลาช่วงถาม-ตอบ', date: '2026-12-03 19:30' },
+          { text: 'ควรส่งเอกสารประกอบการบรรยายล่วงหน้า', date: '2026-12-03 19:12' },
+          { text: 'เสียงช่วงแรกขาดหายเล็กน้อย นอกนั้นดีมากครับ', date: '2026-12-03 19:05' }
+        ]
+      };
+    }
+  </script>
+</body>
+</html>
